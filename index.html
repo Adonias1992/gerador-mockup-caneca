@@ -478,7 +478,13 @@
       // tocar na boca/interior, nas alças ou no fundo.
       var SCENE_W = 1840, SCENE_H = 1360;
       var PHOTO_W = 1840, PHOTO_H = 1360;
-      var THETA_MAX = 72 * Math.PI / 180; // volta visível < 180°: menos distorção nas bordas
+      // Volta visível quase inteira (89° para cada lado): a estampa
+      // chega rente à linha da silhueta dos dois lados — inclusive no
+      // lado oposto à alça — e some ao redor da curva, com a arte
+      // fortemente comprimida (foreshortening) nos últimos graus,
+      // como numa caneca de verdade. As duas canecas mostram metades
+      // opostas que se encontram nas laterais.
+      var THETA_MAX = 89 * Math.PI / 180;
       var SIN_THETA_MAX = Math.sin(THETA_MAX);
 
       var baseImg = new Image();
@@ -534,14 +540,18 @@
       // cantos da base ~(305,919) e (761,1093) -> w 488, h 615.
       // Caneca em pé: laterais x~998 e x~1496, cantos da boca y~481,
       // cantos da base y~1103, boca frontal y~494, base y~1138.
+      // Larguras medidas na silhueta da foto (gradiente máximo nas
+      // laterais): inclinada ~497 px, em pé ~501 px. Com a largura
+      // certa a estampa fica rente à linha da caneca, sem faixa
+      // branca entre a arte e a borda.
       var MUGS = [
         { // inclinada, alça à esquerda — metade esquerda da arte
-          topMid: [762, 435], u: [0.934, 0.357], v: [-0.370, 0.929],
-          w: 488, h: 615, ampT: 22, ampB: 34, wrap: 0.25, handleSide: -1
+          topMid: [763.4, 435.5], u: [0.934, 0.357], v: [-0.370, 0.929],
+          w: 497, h: 615, ampT: 22, ampB: 34, wrap: 0.25, handleSide: -1
         },
         { // em pé, alça à direita — metade direita da arte
           topMid: [1248, 481], u: [1, 0], v: [0, 1],
-          w: 498, h: 622, ampT: 13, ampB: 35, wrap: 0.75, handleSide: 1
+          w: 501, h: 622, ampT: 13, ampB: 35, wrap: 0.75, handleSide: 1
         }
       ];
 
@@ -565,7 +575,7 @@
       // conforme a altura dela no corpo (perspectiva da foto).
       function artBand(mug) {
         var margin = (1 - state.artHeight / 100) / 2 * mug.h;
-        var rx = mug.w / 2 - 2.5; // arte até a lateral, sem vazar da silhueta
+        var rx = mug.w / 2 - 0.6; // arte rente à linha da silhueta, sem vazar
         var t = margin / mug.h;
         return {
           margin: margin,
@@ -634,19 +644,22 @@
         lctx.clip();
         lctx.imageSmoothingEnabled = true;
         lctx.imageSmoothingQuality = "high";
-        var step = 1.25;
-        for (var dx = band.x0; dx < band.x1; dx += step) {
-          var nx = Math.max(-1, Math.min(1, (dx + step / 2) / half));
-          var theta = Math.asin(Math.max(-1, Math.min(1, nx * SIN_THETA_MAX)));
+        // Fatias por ângulo uniforme ao redor do cilindro: perto das
+        // laterais elas ficam subpixel de largura e a arte comprime
+        // cada vez mais até sumir na curva (a amostragem vai até 89°,
+        // ou seja, a estampa continua para o outro lado da caneca).
+        var dTheta = 0.35 * Math.PI / 180;
+        for (var theta = -THETA_MAX + dTheta / 2; theta < THETA_MAX; theta += dTheta) {
+          var x0 = band.rx * Math.sin(theta - dTheta / 2) / SIN_THETA_MAX;
+          var x1 = band.rx * Math.sin(theta + dTheta / 2) / SIN_THETA_MAX;
+          var xc = (x0 + x1) / 2;
           var u = centerWrap + theta / (Math.PI * 2);
           u = ((u % 1) + 1) % 1;
-          var cosT = Math.max(0.12, Math.cos(theta));
-          var srcW = src.w * (step / half) * SIN_THETA_MAX / (Math.PI * 2 * cosT);
-          srcW = Math.min(srcW, src.w * 0.2);
+          var srcW = src.w * dTheta / (Math.PI * 2);
           var sx0 = src.x + u * src.w - srcW / 2;
-          var yTop = bandTopY(band, dx + step / 2);
-          var yBot = bandBottomY(mug, band, dx + step / 2);
-          var remaining = srcW, curSx = sx0, destX = dx, destW = step + 0.6;
+          var yTop = bandTopY(band, xc);
+          var yBot = bandBottomY(mug, band, xc);
+          var remaining = srcW, curSx = sx0, destX = x0, destW = (x1 - x0) + 0.5;
           var guard = 0;
           while (remaining > 0.01 && guard++ < 4) {
             var wrapped = ((curSx - src.x) % src.w + src.w) % src.w + src.x;
@@ -678,16 +691,19 @@
           lctx.drawImage(shadeCanvas, 0, 0, PHOTO_W, PHOTO_H);
           lctx.globalCompositeOperation = "source-over";
           lctx.drawImage(glossCanvas, 0, 0, PHOTO_W, PHOTO_H);
-          // Escurecimento cilíndrico extra bem nas bordas laterais
+          // Escurecimento cilíndrico progressivo nas laterais: a
+          // superfície vira para longe da câmera e da luz, então a
+          // estampa escurece cada vez mais até sumir na curva — sem
+          // corte reto nem faixa clara antes da borda. O lado
+          // esquerdo (sombreado na foto) escurece um pouco mais.
           lctx.save();
           lctx.transform(mug.u[0], mug.u[1], mug.v[0], mug.v[1], mug.topMid[0], mug.topMid[1]);
           var grad = lctx.createLinearGradient(-half, 0, half, 0);
-          grad.addColorStop(0, "rgba(24,18,14,0.20)");
-          grad.addColorStop(0.16, "rgba(24,18,14,0.04)");
-          grad.addColorStop(0.34, "rgba(24,18,14,0)");
-          grad.addColorStop(0.78, "rgba(24,18,14,0)");
-          grad.addColorStop(0.93, "rgba(24,18,14,0.05)");
-          grad.addColorStop(1, "rgba(24,18,14,0.17)");
+          for (var gi = 0; gi <= 24; gi++) {
+            var gt = gi / 24, gnx = gt * 2 - 1;
+            var gAlpha = (gnx < 0 ? 0.36 : 0.30) * Math.pow(Math.abs(gnx), 6);
+            grad.addColorStop(gt, "rgba(20,16,12," + gAlpha.toFixed(3) + ")");
+          }
           lctx.fillStyle = grad;
           lctx.fillRect(-half, 0, mug.w, mug.h + mug.ampB);
           lctx.restore();
@@ -697,7 +713,9 @@
         // Máscara com borda suave (sem halo/franja)
         lctx.save();
         lctx.globalCompositeOperation = "destination-in";
-        if ("filter" in lctx) lctx.filter = "blur(" + (1.6 * scale).toFixed(2) + "px)";
+        // Blur curto: só o antialiasing da borda, para a estampa
+        // encostar na linha da silhueta sem desbotar antes dela
+        if ("filter" in lctx) lctx.filter = "blur(" + (0.75 * scale).toFixed(2) + "px)";
         lctx.transform(mug.u[0], mug.u[1], mug.v[0], mug.v[1], mug.topMid[0], mug.topMid[1]);
         bandPath(lctx, mug, band);
         lctx.fillStyle = "#fff";
@@ -736,12 +754,12 @@
         var colors = ["rgba(240,78,48,0.16)", "rgba(36,86,166,0.16)"];
         var lineColors = ["#f04e30", "#2456a6"];
         centers.forEach(function(center, i) {
-          // região visível: centro ± 20% (volta de 144°, com volta)
-          var start = center - 0.20;
+          // região visível: centro ± 24,7% (volta de 178°, com volta)
+          var start = center - 0.2472;
           ctx.fillStyle = colors[i];
           for (var k = -1; k <= 1; k++) {
             var x0 = (start + k) * W;
-            ctx.fillRect(x0, 0, W * 0.4, H);
+            ctx.fillRect(x0, 0, W * 0.4944, H);
           }
           var cx = (((center % 1) + 1) % 1) * W;
           ctx.fillStyle = lineColors[i];
