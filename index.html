@@ -266,7 +266,7 @@
         <div class="stage-head">
           <div>
             <h1>Mockup de caneca</h1>
-            <p>Uma arte 20:9 em duas canecas brancas de foto real — uma inclinada, outra em pé, mostrando lados opostos, com uma pequena margem branca nas bordas superior e inferior da estampa.</p>
+            <p>Uma arte 20:9 em duas canecas brancas de foto real — uma inclinada, outra em pé, mostrando lados opostos, com uma pequena margem branca nas bordas superior e inferior da estampa e uma linha fina antes das alças.</p>
           </div>
           <span class="badge-demo" id="demoBadge">Arte de exemplo</span>
         </div>
@@ -313,7 +313,7 @@
 
         <section class="card">
           <h2><span class="step-num">2</span> Ajustes da arte</h2>
-          <p class="hint">Gire a arte ao redor da caneca ou troque os lados se precisar. A estampa não ocupa 100% da lateral: fica uma margem branca em cima e embaixo, como na caneca sublimada de verdade.</p>
+          <p class="hint">Gire a arte ao redor da caneca ou troque os lados se precisar. A estampa não ocupa 100% da lateral: fica uma margem branca em cima e embaixo e uma linha fina antes da alça, como na caneca sublimada de verdade.</p>
           <div class="body">
             <div class="field">
               <label for="rotate">Girar a arte <output id="rotateOut">0°</output></label>
@@ -478,14 +478,19 @@
       // tocar na boca/interior, nas alças ou no fundo.
       var SCENE_W = 1840, SCENE_H = 1360;
       var PHOTO_W = 1840, PHOTO_H = 1360;
-      // Volta visível quase inteira (89° para cada lado): a estampa
-      // chega rente à linha da silhueta dos dois lados — inclusive no
-      // lado oposto à alça — e some ao redor da curva, com a arte
-      // fortemente comprimida (foreshortening) nos últimos graus,
-      // como numa caneca de verdade. As duas canecas mostram metades
-      // opostas que se encontram nas laterais.
+      // Volta visível quase inteira (89° para cada lado): no lado
+      // oposto à alça a estampa chega rente à linha da silhueta e
+      // some ao redor da curva, com a arte fortemente comprimida
+      // (foreshortening) nos últimos graus, como numa caneca de
+      // verdade. Já no lado da alça ela para um pouquinho antes,
+      // deixando uma linha branca fina entre a estampa e a alça —
+      // igual à sublimação real, que não imprime colado na alça.
+      // As duas canecas mostram metades opostas da arte.
       var THETA_MAX = 89 * Math.PI / 180;
       var SIN_THETA_MAX = Math.sin(THETA_MAX);
+      // Largura (px da foto) da linha branca antes da alça, parecida
+      // com a margem fina de cima/embaixo (~22 px no padrão de 93%).
+      var HANDLE_GAP = 18;
 
       var baseImg = new Image();
       var baseReady = false;
@@ -584,15 +589,18 @@
         // Margem de cima com a compensação da caneca inclinada
         // (topTrim); a de baixo fica exatamente como estava.
         var marginTop = Math.max(2, margin - (mug.topTrim || 0));
-        var rx = mug.w / 2 - 0.6; // arte rente à linha da silhueta, sem vazar
+        var rx = mug.w / 2 - 0.6; // silhueta do corpo, sem vazar
         var t = margin / mug.h;
         var tTop = marginTop / mug.h;
         return {
           margin: margin,
           marginTop: marginTop,
           rx: rx,
-          x0: -rx,
-          x1: rx,
+          // Lado oposto à alça: rente à silhueta (continua ao redor
+          // da curva). Lado da alça: para HANDLE_GAP antes dela,
+          // deixando a linha branca fina.
+          x0: mug.handleSide < 0 ? -rx + HANDLE_GAP : -rx,
+          x1: mug.handleSide > 0 ? rx - HANDLE_GAP : rx,
           ampTop: mug.ampT + (mug.ampB - mug.ampT) * tTop,
           ampBottom: mug.ampB - (mug.ampB - mug.ampT) * t
         };
@@ -610,20 +618,31 @@
       // cada uma (a inclinada, no eixo inclinado dela).
       function bandPath(ctx, mug, band) {
         var steps = 180, i, a;
+        // Ângulos da elipse nas duas laterais da faixa: no lado
+        // oposto à alça a faixa vai até a silhueta (a = 0 ou PI);
+        // no lado da alça ela para antes (a afastado da ponta),
+        // e a lateral da estampa ali é a linha reta ao longo do
+        // eixo da caneca onde a impressão termina, antes da alça.
+        var aLeft = Math.acos(Math.max(-1, Math.min(1, band.x0 / band.rx)));
+        var aRight = Math.acos(Math.max(-1, Math.min(1, band.x1 / band.rx)));
         ctx.beginPath();
         for (i = 0; i <= steps; i++) { // borda de cima: esquerda -> direita
-          a = Math.PI * (1 - i / steps);
+          a = aLeft + (aRight - aLeft) * (i / steps);
           var x = band.rx * Math.cos(a);
           var y = band.marginTop + band.ampTop * Math.sin(a);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        for (i = 0; i <= steps; i++) { // borda de baixo: direita -> esquerda
-          a = Math.PI * i / steps;
+        // Lateral direita: linha ao longo do eixo, da borda de cima
+        // até a de baixo (na silhueta quando é o lado oposto à alça,
+        // recuada quando é o lado da alça)
+        ctx.lineTo(band.x1, mug.h - band.margin + band.ampBottom * Math.sin(aRight));
+        for (i = 1; i <= steps; i++) { // borda de baixo: direita -> esquerda
+          a = aRight + (aLeft - aRight) * (i / steps);
           ctx.lineTo(band.rx * Math.cos(a),
                      mug.h - band.margin + band.ampBottom * Math.sin(a));
         }
-        ctx.closePath();
+        ctx.closePath(); // fecha pela lateral esquerda, ao longo do eixo
       }
 
       var layerCanvas = null, layerCtx = null;
@@ -655,12 +674,18 @@
         lctx.clip();
         lctx.imageSmoothingEnabled = true;
         lctx.imageSmoothingQuality = "high";
-        // Fatias por ângulo uniforme ao redor do cilindro: perto das
-        // laterais elas ficam subpixel de largura e a arte comprime
-        // cada vez mais até sumir na curva (a amostragem vai até 89°,
-        // ou seja, a estampa continua para o outro lado da caneca).
+        // Fatias por ângulo uniforme ao redor do cilindro: perto da
+        // lateral oposta à alça elas ficam subpixel de largura e a
+        // arte comprime cada vez mais até sumir na curva (a
+        // amostragem vai até 89°, ou seja, a estampa continua para
+        // o outro lado da caneca). No lado da alça a amostragem
+        // para no ângulo da linha branca, antes de chegar nela.
+        var thetaHandle = Math.asin(Math.min(1,
+          (band.rx - HANDLE_GAP) / band.rx * SIN_THETA_MAX));
+        var thetaMin = mug.handleSide < 0 ? -thetaHandle : -THETA_MAX;
+        var thetaMax = mug.handleSide > 0 ? thetaHandle : THETA_MAX;
         var dTheta = 0.35 * Math.PI / 180;
-        for (var theta = -THETA_MAX + dTheta / 2; theta < THETA_MAX; theta += dTheta) {
+        for (var theta = thetaMin + dTheta / 2; theta < thetaMax; theta += dTheta) {
           var x0 = band.rx * Math.sin(theta - dTheta / 2) / SIN_THETA_MAX;
           var x1 = band.rx * Math.sin(theta + dTheta / 2) / SIN_THETA_MAX;
           var xc = (x0 + x1) / 2;
