@@ -185,30 +185,6 @@
       .flat-box p { margin: 0 0 8px; font-size: .88rem; font-weight: 700; color: var(--muted); }
       #flat { display: block; width: 100%; height: auto; aspect-ratio: 20 / 9; border-radius: 10px; border: 1px solid var(--line); }
 
-      .field { margin-bottom: 18px; }
-      .field:last-child { margin-bottom: 2px; }
-      .field > label, .field > .field-label {
-        display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-        font-weight: 800; font-size: .95rem; margin-bottom: 9px;
-      }
-      .field output { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
-      .field .sub { color: var(--muted); font-size: .85rem; margin-top: 6px; }
-      input[type="range"] { width: 100%; accent-color: var(--accent); height: 36px; margin: 0; cursor: pointer; }
-
-      .segmented {
-        display: flex; background: var(--panel-2); border: 1px solid var(--line);
-        border-radius: 13px; padding: 4px; gap: 4px;
-      }
-      .segmented button {
-        flex: 1; border: 0; background: transparent; cursor: pointer;
-        font: 800 .9rem "Manrope", sans-serif; color: var(--muted);
-        border-radius: 9px; padding: 10px 6px; min-height: 42px;
-      }
-      .segmented button[aria-pressed="true"] {
-        background: var(--panel); color: var(--ink);
-        box-shadow: 0 2px 8px rgba(24, 32, 57, .14);
-      }
-
       .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
       .swatch {
         width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
@@ -234,16 +210,6 @@
       .color-pick input::-webkit-color-swatch-wrapper { padding: 0; }
       .color-pick input::-webkit-color-swatch { border: 0; border-radius: 50%; }
       .color-pick input::-moz-color-swatch { border: 0; border-radius: 50%; }
-
-      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-      .btn-ghost {
-        flex: 1 1 140px; cursor: pointer; border-radius: 13px; min-height: 48px;
-        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
-        font: 800 .94rem "Manrope", sans-serif; padding: 11px 14px;
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      }
-      .btn-ghost:active { transform: translateY(1px); }
-      .btn-ghost svg { width: 18px; height: 18px; flex: none; }
 
       .toast {
         position: fixed; left: 50%; transform: translate(-50%, 20px);
@@ -312,39 +278,6 @@
           </div>
         </section>
 
-        <section class="card">
-          <h2><span class="step-num">2</span> Ajustes da arte</h2>
-          <p class="hint">Gire a arte ao redor da caneca ou troque os lados se precisar. A estampa não ocupa 100% da lateral: fica uma margem branca em cima e embaixo e uma linha fina antes da alça, como na caneca sublimada de verdade.</p>
-          <div class="body">
-            <div class="field">
-              <label for="rotate">Girar a arte <output id="rotateOut">0°</output></label>
-              <input type="range" id="rotate" min="-180" max="180" step="1" value="0" />
-            </div>
-            <div class="field">
-              <label for="artHeight">Altura da arte na caneca <output id="artHeightOut">93%</output></label>
-              <input type="range" id="artHeight" min="55" max="96" step="1" value="93" />
-            </div>
-            <div class="field">
-              <span class="field-label">Se a imagem não for 20:9</span>
-              <div class="segmented" id="fitSeg" role="group" aria-label="Ajuste da imagem">
-                <button type="button" data-fit="crop" aria-pressed="true">Cortar p/ 20:9</button>
-                <button type="button" data-fit="stretch" aria-pressed="false">Usar inteira</button>
-              </div>
-              <p class="sub">“Cortar” mantém as proporções. “Usar inteira” estica a imagem para caber.</p>
-            </div>
-            <div class="btn-row">
-              <button class="btn-ghost" id="btnSwap" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
-                Trocar os lados
-              </button>
-              <button class="btn-ghost" id="btnReset" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-                Voltar ao padrão
-              </button>
-            </div>
-          </div>
-        </section>
-
       </div>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -359,7 +292,7 @@
         isDemo: true,
         fileName: "",
         rotate: 0,            // graus
-        artHeight: 93,        // % da altura do corpo (margem fina ~3,5% em cima e embaixo)
+        artHeight: 96,        // % fixa da altura do corpo (margem fina ~2% em cima e embaixo)
         fit: "crop"           // crop | stretch
               };
 
@@ -505,7 +438,7 @@
       var THETA_MAX = 89 * Math.PI / 180;
       var SIN_THETA_MAX = Math.sin(THETA_MAX);
       // Largura (px da foto) da linha branca antes da alça, parecida
-      // com a margem fina de cima/embaixo (~22 px no padrão de 93%).
+      // com a margem fina de cima/embaixo (~12 px no padrão fixo de 96%).
       var HANDLE_GAP = 18;
 
       var baseImg = new Image();
@@ -597,8 +530,8 @@
       // Faixa da arte entre a boca e a base, com a mesma margem fina
       // (em px, ao longo do eixo da caneca) em cima e embaixo: as
       // bordas da estampa ficam paralelas à boca e à base, com a
-      // margem igual no centro e nas laterais. No padrão de 93% a
-      // margem é ~3,5% da altura do corpo (~22 px). A amplitude da
+      // margem igual no centro e nas laterais. No padrão fixo de 96% a
+      // margem é ~2% da altura do corpo (~12 px). A amplitude da
       // elipse de cada borda interpola entre a da boca e a da base
       // conforme a altura dela no corpo (perspectiva da foto).
       function artBand(mug) {
@@ -1003,62 +936,6 @@
             break;
           }
         }
-      });
-
-      /* ================= Controles ================= */
-      var rotateEl = document.getElementById("rotate");
-      var rotateOut = document.getElementById("rotateOut");
-      rotateEl.addEventListener("input", function() {
-        state.rotate = parseInt(rotateEl.value, 10);
-        rotateOut.textContent = state.rotate + "°";
-        render();
-      });
-
-      var artHeightEl = document.getElementById("artHeight");
-      var artHeightOut = document.getElementById("artHeightOut");
-      artHeightEl.addEventListener("input", function() {
-        state.artHeight = parseInt(artHeightEl.value, 10);
-        artHeightOut.textContent = state.artHeight + "%";
-        render();
-      });
-
-      function wireSegmented(id, attr, apply) {
-        var box = document.getElementById(id);
-        box.addEventListener("click", function(e) {
-          var btn = e.target.closest("button");
-          if (!btn) return;
-          box.querySelectorAll("button").forEach(function(b) {
-            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-          });
-          apply(btn.getAttribute(attr));
-          render();
-        });
-      }
-      wireSegmented("fitSeg", "data-fit", function(v) { state.fit = v; });
-
-      function setSegmented(id, attr, value) {
-        document.getElementById(id).querySelectorAll("button").forEach(function(b) {
-          b.setAttribute("aria-pressed", b.getAttribute(attr) === value ? "true" : "false");
-        });
-      }
-
-      document.getElementById("btnSwap").addEventListener("click", function() {
-        state.rotate = state.rotate > 0 ? state.rotate - 180 : state.rotate + 180;
-        if (state.rotate > 180) state.rotate -= 360;
-        if (state.rotate < -180) state.rotate += 360;
-        rotateEl.value = state.rotate;
-        rotateOut.textContent = state.rotate + "°";
-        render();
-        toast("Lados trocados.");
-      });
-
-      document.getElementById("btnReset").addEventListener("click", function() {
-        state.rotate = 0; state.artHeight = 93; state.fit = "crop";
-        rotateEl.value = 0; rotateOut.textContent = "0°";
-        artHeightEl.value = 93; artHeightOut.textContent = "93%";
-        setSegmented("fitSeg", "data-fit", "crop");
-        render();
-        toast("Ajustes voltaram ao padrão.");
       });
 
       /* ================= Download ================= */
