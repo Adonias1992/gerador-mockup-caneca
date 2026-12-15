@@ -546,8 +546,14 @@
       // branca entre a arte e a borda.
       var MUGS = [
         { // inclinada, alça à esquerda — metade esquerda da arte
+          // topTrim: a boca desta caneca aparece mais aberta na foto
+          // (elipse da boca mais alta), então a faixa branca de cima
+          // parecia um pouquinho mais larga que a de baixo e que a da
+          // caneca em pé. Subir só a borda superior da estampa em 6 px
+          // compensa isso e iguala as margens aos olhos.
           topMid: [763.4, 435.5], u: [0.934, 0.357], v: [-0.370, 0.929],
-          w: 497, h: 615, ampT: 22, ampB: 34, wrap: 0.25, handleSide: -1
+          w: 497, h: 615, ampT: 22, ampB: 34, wrap: 0.25, handleSide: -1,
+          topTrim: 6
         },
         { // em pé, alça à direita — metade direita da arte
           topMid: [1248, 481], u: [1, 0], v: [0, 1],
@@ -575,19 +581,24 @@
       // conforme a altura dela no corpo (perspectiva da foto).
       function artBand(mug) {
         var margin = (1 - state.artHeight / 100) / 2 * mug.h;
+        // Margem de cima com a compensação da caneca inclinada
+        // (topTrim); a de baixo fica exatamente como estava.
+        var marginTop = Math.max(2, margin - (mug.topTrim || 0));
         var rx = mug.w / 2 - 0.6; // arte rente à linha da silhueta, sem vazar
         var t = margin / mug.h;
+        var tTop = marginTop / mug.h;
         return {
           margin: margin,
+          marginTop: marginTop,
           rx: rx,
           x0: -rx,
           x1: rx,
-          ampTop: mug.ampT + (mug.ampB - mug.ampT) * t,
+          ampTop: mug.ampT + (mug.ampB - mug.ampT) * tTop,
           ampBottom: mug.ampB - (mug.ampB - mug.ampT) * t
         };
       }
       function bandTopY(band, x) {
-        return band.margin + band.ampTop * ellipseShape(x / band.rx);
+        return band.marginTop + band.ampTop * ellipseShape(x / band.rx);
       }
       function bandBottomY(mug, band, x) {
         return mug.h - band.margin + band.ampBottom * ellipseShape(x / band.rx);
@@ -603,7 +614,7 @@
         for (i = 0; i <= steps; i++) { // borda de cima: esquerda -> direita
           a = Math.PI * (1 - i / steps);
           var x = band.rx * Math.cos(a);
-          var y = band.margin + band.ampTop * Math.sin(a);
+          var y = band.marginTop + band.ampTop * Math.sin(a);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
