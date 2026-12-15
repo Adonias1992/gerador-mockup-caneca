@@ -545,57 +545,62 @@
         }
       ];
 
-      // Curva das bordas boca/base medida na foto: quase reta no
-      // centro e caindo rápido perto das laterais (base arredondada).
-      var EDGE_SHAPE = [
-        [0, 1], [0.35, 0.98], [0.55, 0.90], [0.65, 0.72],
-        [0.75, 0.47], [0.85, 0.24], [0.93, 0.10], [1, 0]
-      ];
-      function edgeShape(nx) {
+      // As bordas superior e inferior da estampa são círculos ao redor
+      // do cilindro, então em projeção são arcos de elipse — a mesma
+      // elipse da boca e da base da caneca, só deslocada pela margem.
+      // A elipse curva de forma contínua em toda a largura (sem trecho
+      // reto no centro) e chega às laterais com tangente vertical,
+      // arredondando os cantos na silhueta sem quina.
+      function ellipseShape(nx) {
         var a = Math.min(1, Math.abs(nx));
-        for (var i = 1; i < EDGE_SHAPE.length; i++) {
-          if (a <= EDGE_SHAPE[i][0]) {
-            var p0 = EDGE_SHAPE[i - 1], p1 = EDGE_SHAPE[i];
-            var t = (a - p0[0]) / (p1[0] - p0[0]);
-            t = t * t * (3 - 2 * t); // suaviza a junção
-            return p0[1] + (p1[1] - p0[1]) * t;
-          }
-        }
-        return 0;
+        return Math.sqrt(Math.max(0, 1 - a * a));
       }
 
       // Faixa da arte entre a boca e a base, com a mesma margem fina
       // (em px, ao longo do eixo da caneca) em cima e embaixo: as
-      // bordas da estampa ficam paralelas à boca e à base. No padrão
-      // de 93% a margem é ~3,5% da altura do corpo (~22 px).
+      // bordas da estampa ficam paralelas à boca e à base, com a
+      // margem igual no centro e nas laterais. No padrão de 93% a
+      // margem é ~3,5% da altura do corpo (~22 px). A amplitude da
+      // elipse de cada borda interpola entre a da boca e a da base
+      // conforme a altura dela no corpo (perspectiva da foto).
       function artBand(mug) {
         var margin = (1 - state.artHeight / 100) / 2 * mug.h;
-        var half = mug.w / 2;
+        var rx = mug.w / 2 - 2.5; // arte até a lateral, sem vazar da silhueta
+        var t = margin / mug.h;
         return {
           margin: margin,
-          x0: -half + 2.5, // arte até a lateral, sem vazar da silhueta
-          x1: half - 2.5
+          rx: rx,
+          x0: -rx,
+          x1: rx,
+          ampTop: mug.ampT + (mug.ampB - mug.ampT) * t,
+          ampBottom: mug.ampB - (mug.ampB - mug.ampT) * t
         };
       }
-      function bandTopY(mug, band, nx) {
-        return mug.ampT * edgeShape(nx) + band.margin;
+      function bandTopY(band, x) {
+        return band.margin + band.ampTop * ellipseShape(x / band.rx);
       }
-      function bandBottomY(mug, band, nx) {
-        return mug.h + mug.ampB * edgeShape(nx) - band.margin;
+      function bandBottomY(mug, band, x) {
+        return mug.h - band.margin + band.ampBottom * ellipseShape(x / band.rx);
       }
+      // Contorno da faixa amostrado por ângulo (não por x): os pontos
+      // adensam perto das laterais, onde a elipse curva mais rápido,
+      // então o arco sai liso de ponta a ponta, sem facetas nem quinas.
+      // Vale para as duas canecas: o desenho acontece no eixo local de
+      // cada uma (a inclinada, no eixo inclinado dela).
       function bandPath(ctx, mug, band) {
-        var half = mug.w / 2, steps = 72, i, x, nx;
+        var steps = 180, i, a;
         ctx.beginPath();
-        for (i = 0; i <= steps; i++) {
-          x = band.x0 + (band.x1 - band.x0) * i / steps;
-          nx = x / half;
-          if (i === 0) ctx.moveTo(x, bandTopY(mug, band, nx));
-          else ctx.lineTo(x, bandTopY(mug, band, nx));
+        for (i = 0; i <= steps; i++) { // borda de cima: esquerda -> direita
+          a = Math.PI * (1 - i / steps);
+          var x = band.rx * Math.cos(a);
+          var y = band.margin + band.ampTop * Math.sin(a);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
-        for (i = steps; i >= 0; i--) {
-          x = band.x0 + (band.x1 - band.x0) * i / steps;
-          nx = x / half;
-          ctx.lineTo(x, bandBottomY(mug, band, nx));
+        for (i = 0; i <= steps; i++) { // borda de baixo: direita -> esquerda
+          a = Math.PI * i / steps;
+          ctx.lineTo(band.rx * Math.cos(a),
+                     mug.h - band.margin + band.ampBottom * Math.sin(a));
         }
         ctx.closePath();
       }
@@ -639,8 +644,8 @@
           var srcW = src.w * (step / half) * SIN_THETA_MAX / (Math.PI * 2 * cosT);
           srcW = Math.min(srcW, src.w * 0.2);
           var sx0 = src.x + u * src.w - srcW / 2;
-          var yTop = bandTopY(mug, band, nx);
-          var yBot = bandBottomY(mug, band, nx);
+          var yTop = bandTopY(band, dx + step / 2);
+          var yBot = bandBottomY(mug, band, dx + step / 2);
           var remaining = srcW, curSx = sx0, destX = dx, destW = step + 0.6;
           var guard = 0;
           while (remaining > 0.01 && guard++ < 4) {
