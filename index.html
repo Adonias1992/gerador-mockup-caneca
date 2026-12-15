@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Gerador de Mockup de Caneca</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #eceef3;
+        --panel: #ffffff;
+        --panel-2: #f4f5f9;
+        --ink: #182039;
+        --muted: #5d657d;
+        --line: #dde1ec;
+        --accent: #f04e30;
+        --accent-ink: #ffffff;
+        --accent-soft: #ffe9e3;
+        --ok: #137a4b;
+        --ok-soft: #e2f4ea;
+        --warn: #9a5b00;
+        --warn-soft: #fff0d6;
+        --shadow: 0 18px 45px rgba(24, 32, 57, .13);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10131c;
+          --panel: #1a1f2e;
+          --panel-2: #222839;
+          --ink: #eef0f8;
+          --muted: #a4abc2;
+          --line: #30384f;
+          --accent: #ff6a4d;
+          --accent-soft: #3a2622;
+          --ok: #5fd69a;
+          --ok-soft: #173528;
+          --warn: #ffc46b;
+          --warn-soft: #3a2d14;
+          --shadow: 0 18px 45px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 18px 16px 34px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .wrap { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 30px; gap: 14px; }
+      }
+
+      /* ---------- Preview ---------- */
+      .stage-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 14px;
+        position: sticky;
+        top: 14px;
+      }
+      @media (max-width: 900px) { .stage-card { position: static; padding: 10px; } }
+      .stage-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 12px; padding: 2px 4px 12px; flex-wrap: wrap;
+      }
+      .stage-head h1 {
+        font-family: "Sora", sans-serif; font-size: 1.28rem; line-height: 1.15;
+        margin: 0; letter-spacing: -.01em;
+      }
+      .stage-head p { margin: 3px 0 0; color: var(--muted); font-size: .92rem; }
+      .badge-demo {
+        font-size: .78rem; font-weight: 800; color: var(--accent);
+        background: var(--accent-soft); border-radius: 999px; padding: 5px 11px;
+        white-space: nowrap;
+      }
+      .badge-demo[hidden] { display: none; }
+      #stage {
+        display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
+        border-radius: 14px; background: #e8e9ee;
+      }
+      .stage-legend {
+        display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 4px 2px;
+      }
+      .stage-legend span {
+        font-size: .85rem; font-weight: 700; color: var(--muted);
+        background: var(--panel-2); border: 1px solid var(--line);
+        padding: 6px 12px; border-radius: 999px;
+      }
+      .stage-legend b { color: var(--ink); }
+      .download-row {
+        display: flex; gap: 10px; padding: 14px 4px 4px; flex-wrap: wrap; align-items: stretch;
+      }
+      .btn-download {
+        flex: 1 1 220px; border: 0; cursor: pointer; border-radius: 14px;
+        background: var(--accent); color: var(--accent-ink);
+        font: 800 1.02rem "Manrope", sans-serif; padding: 14px 18px; min-height: 52px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      }
+      .btn-download:active { transform: translateY(1px); }
+      .btn-download svg { width: 20px; height: 20px; flex: none; }
+      .size-select {
+        display: flex; align-items: center; gap: 8px; font-size: .88rem;
+        font-weight: 700; color: var(--muted);
+      }
+      .size-select select {
+        font: 700 .95rem "Manrope", sans-serif; color: var(--ink);
+        background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 10px; min-height: 52px; cursor: pointer;
+      }
+
+      /* ---------- Controls ---------- */
+      .controls { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 18px;
+      }
+      .card h2 {
+        font-family: "Sora", sans-serif; font-size: 1.02rem; margin: 0 0 4px;
+        display: flex; align-items: center; gap: 9px;
+      }
+      .step-num {
+        width: 26px; height: 26px; flex: none; border-radius: 50%;
+        background: var(--ink); color: var(--panel);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 800;
+      }
+      .card .hint { margin: 0 0 14px 35px; color: var(--muted); font-size: .9rem; }
+      .card .body { margin-left: 35px; }
+      @media (max-width: 480px) {
+        .card { padding: 16px 14px; }
+        .card .hint, .card .body { margin-left: 0; }
+      }
+
+      .drop {
+        border: 2px dashed var(--line); border-radius: 16px;
+        background: var(--panel-2); padding: 22px 16px; text-align: center;
+        cursor: pointer; transition: border-color .15s, background .15s;
+        display: block; width: 100%; font: inherit; color: inherit;
+      }
+      .drop:hover, .drop:focus-visible { border-color: var(--accent); outline: none; }
+      .drop.dragging { border-color: var(--accent); background: var(--accent-soft); }
+      .drop svg { width: 38px; height: 38px; color: var(--accent); margin-bottom: 6px; }
+      .drop strong { display: block; font-size: 1.02rem; }
+      .drop small { color: var(--muted); font-size: .87rem; display: block; margin-top: 3px; }
+      .file-info {
+        display: none; margin-top: 12px; font-size: .9rem;
+        background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 11px 13px; word-break: break-word;
+      }
+      .file-info.show { display: block; }
+      .ratio-badge {
+        display: inline-block; font-weight: 800; font-size: .8rem;
+        border-radius: 999px; padding: 3px 10px; margin-left: 6px; vertical-align: 1px;
+      }
+      .ratio-badge.ok { background: var(--ok-soft); color: var(--ok); }
+      .ratio-badge.warn { background: var(--warn-soft); color: var(--warn); }
+      .link-btn {
+        background: none; border: 0; cursor: pointer; padding: 8px 4px;
+        font: 800 .9rem "Manrope", sans-serif; color: var(--accent); min-height: 36px;
+      }
+
+      .flat-box { margin-top: 16px; }
+      .flat-box p { margin: 0 0 8px; font-size: .88rem; font-weight: 700; color: var(--muted); }
+      #flat { display: block; width: 100%; height: auto; aspect-ratio: 20 / 9; border-radius: 10px; border: 1px solid var(--line); }
+
+      .field { margin-bottom: 18px; }
+      .field:last-child { margin-bottom: 2px; }
+      .field > label, .field > .field-label {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+        font-weight: 800; font-size: .95rem; margin-bottom: 9px;
+      }
+      .field output { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+      .field .sub { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); height: 36px; margin: 0; cursor: pointer; }
+
+      .segmented {
+        display: flex; background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 13px; padding: 4px; gap: 4px;
+      }
+      .segmented button {
+        flex: 1; border: 0; background: transparent; cursor: pointer;
+        font: 800 .9rem "Manrope", sans-serif; color: var(--muted);
+        border-radius: 9px; padding: 10px 6px; min-height: 42px;
+      }
+      .segmented button[aria-pressed="true"] {
+        background: var(--panel); color: var(--ink);
+        box-shadow: 0 2px 8px rgba(24, 32, 57, .14);
+      }
+
+      .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+      .swatch {
+        width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
+        border: 1px solid rgba(0,0,0,.18); position: relative; flex: none;
+      }
+      .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--accent); }
+      .swatch.checker {
+        background:
+          conic-gradient(#c9ccd6 0 25%, #fff 0 50%, #c9ccd6 0 75%, #fff 0) 0 0 / 16px 16px;
+      }
+      .swatch-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 52px; }
+      .swatch-wrap small { font-size: .72rem; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; }
+      .color-pick {
+        width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none;
+        border: 1px dashed var(--muted); cursor: pointer; position: relative;
+        display: block;
+      }
+      .color-pick input {
+        position: absolute; inset: 0; width: 44px; height: 44px; min-height: 44px;
+        cursor: pointer; border: 0; padding: 0; background: none;
+        -webkit-appearance: none; appearance: none;
+      }
+      .color-pick input::-webkit-color-swatch-wrapper { padding: 0; }
+      .color-pick input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+      .color-pick input::-moz-color-swatch { border: 0; border-radius: 50%; }
+
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn-ghost {
+        flex: 1 1 140px; cursor: pointer; border-radius: 13px; min-height: 48px;
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font: 800 .94rem "Manrope", sans-serif; padding: 11px 14px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn-ghost:active { transform: translateY(1px); }
+      .btn-ghost svg { width: 18px; height: 18px; flex: none; }
+
+      .toast {
+        position: fixed; left: 50%; transform: translate(-50%, 20px);
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--ink); color: var(--panel); font-weight: 700; font-size: .94rem;
+        padding: 13px 20px; border-radius: 999px; box-shadow: var(--shadow);
+        opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+        max-width: calc(100vw - 32px); text-align: center; z-index: 20;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) {
+        .toast, .drop { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- Preview -->
+      <section class="stage-card" aria-label="Pré-visualização do mockup">
+        <div class="stage-head">
+          <div>
+            <h1>Mockup de caneca</h1>
+            <p>Uma arte 20:9 nas duas canecas brancas: uma inclinada, outra em pé, mostrando lados opostos.</p>
+          </div>
+          <span class="badge-demo" id="demoBadge">Arte de exemplo</span>
+        </div>
+        <canvas id="stage" width="1600" height="1200" role="img"
+          aria-label="Mockup com duas canecas lado a lado mostrando lados opostos da arte"></canvas>
+        <div class="stage-legend">
+          <span><b>Caneca inclinada</b> · metade esquerda da arte</span>
+          <span><b>Caneca em pé</b> · metade direita da arte</span>
+        </div>
+        <div class="download-row">
+          <button class="btn-download" id="btnDownload" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+            Baixar mockup (PNG)
+          </button>
+          <label class="size-select">Tamanho
+            <select id="exportSize" aria-label="Tamanho da imagem baixada">
+              <option value="1600">1600 px</option>
+              <option value="2400" selected>2400 px</option>
+              <option value="3200">3200 px</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Controls -->
+      <div class="controls">
+        <section class="card">
+          <h2><span class="step-num">1</span> Sua arte</h2>
+          <p class="hint">Envie a imagem da arte no formato <strong>20:9</strong> (ex.: 2000 × 900 px). Ela é aplicada ao redor das duas canecas automaticamente.</p>
+          <div class="body">
+            <button class="drop" id="drop" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+              <strong>Toque para escolher a imagem</strong>
+              <small>ou arraste e solte aqui · também dá para colar (Ctrl+V)</small>
+            </button>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+            <div class="file-info" id="fileInfo"></div>
+            <div class="flat-box">
+              <p>Sua arte aberta — o que cada caneca mostra:</p>
+              <canvas id="flat" width="1000" height="450" role="img" aria-label="Arte aberta mostrando a metade de cada caneca"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="step-num">2</span> Ajustes da arte</h2>
+          <p class="hint">Gire a arte ao redor da caneca ou troque os lados se precisar.</p>
+          <div class="body">
+            <div class="field">
+              <label for="rotate">Girar a arte <output id="rotateOut">0°</output></label>
+              <input type="range" id="rotate" min="-180" max="180" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="artHeight">Altura da arte na caneca <output id="artHeightOut">94%</output></label>
+              <input type="range" id="artHeight" min="55" max="100" step="1" value="94" />
+            </div>
+            <div class="field">
+              <span class="field-label">Se a imagem não for 20:9</span>
+              <div class="segmented" id="fitSeg" role="group" aria-label="Ajuste da imagem">
+                <button type="button" data-fit="crop" aria-pressed="true">Cortar p/ 20:9</button>
+                <button type="button" data-fit="stretch" aria-pressed="false">Usar inteira</button>
+              </div>
+              <p class="sub">“Cortar” mantém as proporções. “Usar inteira” estica a imagem para caber.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn-ghost" id="btnSwap" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/></svg>
+                Trocar os lados
+              </button>
+              <button class="btn-ghost" id="btnReset" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+                Voltar ao padrão
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      /* ================= Estado ================= */
+      var state = {
+        art: null,            // canvas ou Image com a arte
+        artW: 2000, artH: 900,
+        isDemo: true,
+        fileName: "",
+        rotate: 0,            // graus
+        artHeight: 94,        // % da altura do corpo
+        fit: "crop",          // crop | stretch
+        mugColor: "#ffffff"   // canecas totalmente brancas (padrão da referência)
+      };
+
+      /* ================= Utilidades de cor ================= */
+      function hexRgb(hex) {
+        var h = hex.replace("#", "");
+        if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+        return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+      }
+      function shade(hex, amt) { // amt -1..1
+        var c = hexRgb(hex);
+        var t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+        var r = Math.round((t - c[0]) * p + c[0]);
+        var g = Math.round((t - c[1]) * p + c[1]);
+        var b = Math.round((t - c[2]) * p + c[2]);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+      function rgba(hex, a) {
+        var c = hexRgb(hex);
+        return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+      }
+
+      /* ================= Arte de exemplo (20:9) ================= */
+      function makeDemoArt() {
+        var W = 2000, H = 900;
+        var c = document.createElement("canvas"); c.width = W; c.height = H;
+        var x = c.getContext("2d");
+
+        // Céu contínuo: amanhecer (metade esquerda) -> noite (metade direita)
+        var sky = x.createLinearGradient(0, 0, W, 0);
+        sky.addColorStop(0.00, "#7b5ea7");
+        sky.addColorStop(0.25, "#ffb36b");
+        sky.addColorStop(0.50, "#7b5ea7");
+        sky.addColorStop(0.75, "#1d2a5e");
+        sky.addColorStop(1.00, "#7b5ea7");
+        x.fillStyle = sky; x.fillRect(0, 0, W, H);
+
+        // Brilho do amanhecer
+        var glow = x.createRadialGradient(500, 560, 40, 500, 560, 620);
+        glow.addColorStop(0, "rgba(255,230,170,0.95)");
+        glow.addColorStop(0.35, "rgba(255,180,110,0.45)");
+        glow.addColorStop(1, "rgba(255,180,110,0)");
+        x.fillStyle = glow; x.fillRect(0, 0, 1100, H);
+
+        // Sol
+        x.beginPath(); x.arc(500, 560, 118, 0, Math.PI * 2);
+        x.fillStyle = "#fff3cf"; x.fill();
+
+        // Estrelas (lado da noite)
+        x.fillStyle = "rgba(255,255,255,0.92)";
+        var seed = 42;
+        function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+        for (var i = 0; i < 150; i++) {
+          var sx = 1050 + rnd() * 900, sy = 40 + rnd() * 520, sr = 1.6 + rnd() * 3.2;
+          x.globalAlpha = 0.35 + rnd() * 0.65;
+          x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
+        }
+        x.globalAlpha = 1;
+
+        // Lua crescente
+        x.beginPath(); x.arc(1500, 300, 92, 0, Math.PI * 2);
+        x.fillStyle = "#fdf6d8"; x.fill();
+        x.beginPath(); x.arc(1546, 272, 80, 0, Math.PI * 2);
+        x.fillStyle = "#232f63"; x.fill();
+
+        // Nuvens (lado do dia)
+        function cloud(cx, cy, s, alpha) {
+          x.fillStyle = "rgba(255,255,255," + alpha + ")";
+          [[0,0,58],[52,8,44],[-52,10,42],[24,-20,40]].forEach(function(p) {
+            x.beginPath(); x.arc(cx + p[0]*s, cy + p[1]*s, p[2]*s, 0, Math.PI * 2); x.fill();
+          });
+          x.fillRect(cx - 92*s, cy, 184*s, 34*s);
+        }
+        cloud(215, 360, 0.85, 0.92);
+        cloud(795, 330, 0.7, 0.85);
+        cloud(655, 120, 0.5, 0.7);
+
+        // Colinas contínuas (fecham a volta sem emenda)
+        function hills(base, amp, freq, phase, color) {
+          x.beginPath(); x.moveTo(0, H);
+          for (var px = 0; px <= W; px += 8) {
+            var y = base + Math.sin((px / W) * Math.PI * 2 * freq + phase) * amp
+                         + Math.sin((px / W) * Math.PI * 2 * (freq * 2 + 1) + phase * 2) * amp * 0.35;
+            x.lineTo(px, y);
+          }
+          x.lineTo(W, H); x.closePath(); x.fillStyle = color; x.fill();
+        }
+        hills(640, 46, 2, 0.6, "rgba(74,52,110,0.55)");
+        hills(730, 40, 3, 2.4, "#3d2c63");
+        hills(820, 30, 2, 4.2, "#271b47");
+
+        // Pinheiros nas colinas
+        function pine(px, py, s, color) {
+          x.fillStyle = color;
+          x.fillRect(px - 4*s, py - 26*s, 8*s, 26*s);
+          for (var k = 0; k < 3; k++) {
+            var w = (44 - k * 11) * s, ty = py - 22*s - k * 30*s;
+            x.beginPath();
+            x.moveTo(px - w/2, ty); x.lineTo(px + w/2, ty); x.lineTo(px, ty - 46*s);
+            x.closePath(); x.fill();
+          }
+        }
+        [[150,815,1.1],[330,845,0.9],[700,830,1.2],[880,800,0.85],
+         [1150,835,1.0],[1330,805,0.8],[1720,840,1.15],[1900,810,0.9]].forEach(function(t) {
+          pine(t[0], t[1], t[2], "#1b1236");
+        });
+
+        // Textos no centro de cada metade
+        x.textAlign = "center";
+        x.shadowColor = "rgba(40,16,60,0.45)"; x.shadowBlur = 18; x.shadowOffsetY = 5;
+        x.fillStyle = "#ffffff";
+        x.font = "800 118px Sora, Manrope, sans-serif";
+        x.fillText("Bom dia!", 500, 210);
+        x.fillText("Boa noite!", 1500, 560);
+        x.shadowBlur = 0; x.shadowOffsetY = 0;
+        x.font = "700 40px Manrope, sans-serif";
+        x.fillStyle = "rgba(255,255,255,0.92)";
+        x.fillText("sua arte aqui", 500, 272);
+
+        return c;
+      }
+
+      /* ================= Recorte da arte (20:9) ================= */
+      function artSourceRect() {
+        var W = state.artW, H = state.artH, target = 20 / 9;
+        if (state.fit === "stretch") return { x: 0, y: 0, w: W, h: H };
+        var ratio = W / H;
+        if (ratio > target) { var w = H * target; return { x: (W - w) / 2, y: 0, w: w, h: H }; }
+        var h = W / target; return { x: 0, y: (H - h) / 2, w: W, h: h };
+      }
+
+      /* ================= Desenho da caneca ================= */
+      // Cena lógica: 1600 x 1200
+      var SCENE_W = 1600, SCENE_H = 1200;
+      var MUG_W = 455, MUG_H = 625; // proporções da referência
+
+      function bodyPath(ctx, cx, top) {
+        var xL = cx - MUG_W / 2, xR = cx + MUG_W / 2;
+        var bot = top + MUG_H;
+        var ry = MUG_W * 0.055;
+        var inset = 4;
+        ctx.beginPath();
+        ctx.moveTo(xL, top);
+        ctx.lineTo(xL + inset, bot - 42);
+        ctx.quadraticCurveTo(xL + inset + 2, bot - 6, xL + inset + 44, bot - 2);
+        ctx.quadraticCurveTo(cx, bot + 12, xR - inset - 44, bot - 2);
+        ctx.quadraticCurveTo(xR - inset - 2, bot - 6, xR - inset, bot - 42);
+        ctx.lineTo(xR, top);
+        ctx.ellipse(cx, top, MUG_W / 2, ry, 0, 0, Math.PI, false); // borda frontal
+        ctx.closePath();
+      }
+
+      function handlePath(ctx, cx, side, top) {
+        var edgeX = cx + side * (MUG_W / 2 - 6);
+        var h = MUG_H;
+        ctx.beginPath();
+        // contorno externo
+        ctx.moveTo(edgeX - side * 16, top + h * 0.20);
+        ctx.bezierCurveTo(edgeX + side * 126, top + h * 0.175,
+                          edgeX + side * 168, top + h * 0.31,
+                          edgeX + side * 166, top + h * 0.48);
+        ctx.bezierCurveTo(edgeX + side * 164, top + h * 0.64,
+                          edgeX + side * 118, top + h * 0.755,
+                          edgeX - side * 16, top + h * 0.76);
+        ctx.closePath();
+        // furo interno
+        var ix = edgeX + side * 30;
+        ctx.moveTo(ix, top + h * 0.315);
+        ctx.bezierCurveTo(edgeX + side * 100, top + h * 0.305,
+                          edgeX + side * 116, top + h * 0.39,
+                          edgeX + side * 114, top + h * 0.48);
+        ctx.bezierCurveTo(edgeX + side * 112, top + h * 0.57,
+                          edgeX + side * 92, top + h * 0.64,
+                          ix, top + h * 0.645);
+        ctx.closePath();
+      }
+
+      function drawHandle(ctx, cx, side, top) {
+        var col = state.mugColor;
+        var edgeX = cx + side * (MUG_W / 2 - 6);
+        var grad = ctx.createLinearGradient(edgeX, 0, edgeX + side * 165, 0);
+        grad.addColorStop(0, shade(col, -0.22));
+        grad.addColorStop(0.45, shade(col, 0.06));
+        grad.addColorStop(0.8, shade(col, -0.05));
+        grad.addColorStop(1, shade(col, -0.30));
+        handlePath(ctx, cx, side, top);
+        ctx.fillStyle = grad;
+        ctx.fill("evenodd");
+        ctx.strokeStyle = "rgba(20,22,40,0.20)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // brilho na parte externa da alça
+        ctx.save();
+        handlePath(ctx, cx, side, top);
+        ctx.clip("evenodd");
+        var hi = ctx.createLinearGradient(edgeX + side * 95, 0, edgeX + side * 165, 0);
+        hi.addColorStop(0, "rgba(255,255,255,0)");
+        hi.addColorStop(0.75, "rgba(255,255,255,0.35)");
+        hi.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = hi;
+        ctx.fillRect(Math.min(edgeX, edgeX + side * 170), top, 170, MUG_H);
+        // sombra junto ao corpo
+        var sh = ctx.createLinearGradient(edgeX, 0, edgeX + side * 55, 0);
+        sh.addColorStop(0, "rgba(15,17,35,0.35)");
+        sh.addColorStop(1, "rgba(15,17,35,0)");
+        ctx.fillStyle = sh;
+        ctx.fillRect(Math.min(edgeX, edgeX + side * 60), top, 60, MUG_H);
+        ctx.restore();
+      }
+
+      function drawInterior(ctx, cx, top) {
+        var col = state.mugColor;
+        var ry = MUG_W * 0.055;
+        // borda (anel superior)
+        ctx.beginPath();
+        ctx.ellipse(cx, top, MUG_W / 2, ry, 0, 0, Math.PI * 2);
+        var rimGrad = ctx.createLinearGradient(cx - MUG_W/2, 0, cx + MUG_W/2, 0);
+        rimGrad.addColorStop(0, shade(col, -0.16));
+        rimGrad.addColorStop(0.3, shade(col, 0.06));
+        rimGrad.addColorStop(0.65, shade(col, -0.01));
+        rimGrad.addColorStop(1, shade(col, -0.20));
+        ctx.fillStyle = rimGrad;
+        ctx.fill();
+
+        // cavidade
+        var irx = MUG_W / 2 - 24, iry = ry - 11;
+        ctx.beginPath();
+        ctx.ellipse(cx, top + 2, irx, iry, 0, 0, Math.PI * 2);
+
+        var ig = ctx.createLinearGradient(0, top - iry, 0, top + iry);
+        ig.addColorStop(0, shade(col, -0.20));
+        ig.addColorStop(0.55, shade(col, -0.08));
+        ig.addColorStop(1, shade(col, 0.02));
+        ctx.fillStyle = ig;
+        ctx.fill();
+        // fundo interno
+        ctx.beginPath();
+        ctx.ellipse(cx, top + iry * 0.34, irx * 0.72, iry * 0.52, 0, 0, Math.PI * 2);
+        ctx.fillStyle = shade(col, -0.04);
+        ctx.fill();
+        // sombra interna na parede de trás
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, top + 2, irx, iry, 0, 0, Math.PI * 2);
+        ctx.clip();
+        var wall = ctx.createLinearGradient(0, top - iry, 0, top + iry * 0.4);
+        wall.addColorStop(0, "rgba(10,12,28,0.22)");
+        wall.addColorStop(1, "rgba(10,12,28,0)");
+        ctx.fillStyle = wall;
+        ctx.fillRect(cx - irx, top - iry, irx * 2, iry * 2);
+        ctx.restore();
+      }
+
+      function drawArtWrapped(ctx, cx, centerWrap, top) {
+        var src = artSourceRect();
+        var artH = MUG_H * (state.artHeight / 100);
+        var artTop = top + (MUG_H - artH) / 2 + 8;
+        var amp = MUG_W * 0.055 * 0.85; // curvatura das bordas horizontais
+        var half = MUG_W / 2;
+        var step = 2;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        for (var dx = -half; dx < half; dx += step) {
+          var nx = Math.max(-1, Math.min(1, (dx + step / 2) / half));
+          var theta = Math.asin(nx);
+          var u = centerWrap + theta / (Math.PI * 2);
+          u = ((u % 1) + 1) % 1;
+          var cosT = Math.max(0.06, Math.cos(theta));
+          var srcW = src.w * (step / half) / (Math.PI * 2 * cosT);
+          srcW = Math.min(srcW, src.w * 0.25);
+          var sx = src.x + u * src.w - srcW / 2;
+          var dy = amp * Math.cos(theta);
+          // desenha a fatia, dividindo se cruzar a emenda da imagem
+          var remaining = srcW, curSx = sx, destX = cx + dx, destW = step + 0.6;
+          var guard = 0;
+          while (remaining > 0.01 && guard++ < 4) {
+            var wrapped = ((curSx - src.x) % src.w + src.w) % src.w + src.x;
+            var avail = (src.x + src.w) - wrapped;
+            var take = Math.min(remaining, avail);
+            var frac = take / srcW;
+            ctx.drawImage(state.art,
+              wrapped, src.y, take, src.h,
+              destX, artTop + dy, destW * frac + 0.4, artH);
+            destX += destW * frac;
+            curSx += take;
+            remaining -= take;
+          }
+        }
+      }
+
+      function drawBodyShading(ctx, cx, top) {
+        var xL = cx - MUG_W / 2;
+        var g = ctx.createLinearGradient(xL, 0, xL + MUG_W, 0);
+        g.addColorStop(0.00, "rgba(12,14,32,0.42)");
+        g.addColorStop(0.07, "rgba(12,14,32,0.20)");
+        g.addColorStop(0.20, "rgba(12,14,32,0.03)");
+        g.addColorStop(0.33, "rgba(255,255,255,0.20)");
+        g.addColorStop(0.46, "rgba(255,255,255,0.02)");
+        g.addColorStop(0.68, "rgba(12,14,32,0.05)");
+        g.addColorStop(0.88, "rgba(12,14,32,0.24)");
+        g.addColorStop(1.00, "rgba(12,14,32,0.46)");
+        ctx.fillStyle = g;
+        ctx.fillRect(xL, top - 50, MUG_W, MUG_H + 80);
+
+        var v = ctx.createLinearGradient(0, top, 0, top + MUG_H);
+        v.addColorStop(0, "rgba(255,255,255,0.10)");
+        v.addColorStop(0.25, "rgba(255,255,255,0)");
+        v.addColorStop(0.85, "rgba(12,14,32,0.05)");
+        v.addColorStop(1, "rgba(12,14,32,0.20)");
+        ctx.fillStyle = v;
+        ctx.fillRect(xL, top - 50, MUG_W, MUG_H + 80);
+
+        // faixas de brilho especular (cerâmica vitrificada)
+        var spec = ctx.createLinearGradient(cx - MUG_W * 0.30, 0, cx - MUG_W * 0.08, 0);
+        spec.addColorStop(0, "rgba(255,255,255,0)");
+        spec.addColorStop(0.5, "rgba(255,255,255,0.15)");
+        spec.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = spec;
+        ctx.fillRect(cx - MUG_W * 0.30, top, MUG_W * 0.22, MUG_H);
+        var gloss = ctx.createLinearGradient(cx + MUG_W * 0.10, 0, cx + MUG_W * 0.34, 0);
+        gloss.addColorStop(0, "rgba(255,255,255,0)");
+        gloss.addColorStop(0.45, "rgba(255,255,255,0.26)");
+        gloss.addColorStop(0.62, "rgba(255,255,255,0.10)");
+        gloss.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = gloss;
+        ctx.fillRect(cx + MUG_W * 0.10, top, MUG_W * 0.24, MUG_H);
+      }
+
+      // Desenha uma caneca branca centrada em (cx, cy), girada de "tilt" radianos.
+      function drawMug(ctx, cx, cy, tilt, centerWrap, handleSide) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+        var top = -MUG_H / 2;
+
+        drawHandle(ctx, 0, handleSide, top);
+        drawInterior(ctx, 0, top);
+
+        // corpo branco
+        bodyPath(ctx, 0, top);
+        var baseGrad = ctx.createLinearGradient(-MUG_W/2, 0, MUG_W/2, 0);
+        baseGrad.addColorStop(0, shade(state.mugColor, -0.16));
+        baseGrad.addColorStop(0.35, shade(state.mugColor, 0.04));
+        baseGrad.addColorStop(1, shade(state.mugColor, -0.20));
+        ctx.fillStyle = baseGrad;
+        ctx.fill();
+
+        ctx.save();
+        bodyPath(ctx, 0, top);
+        ctx.clip();
+        drawArtWrapped(ctx, 0, centerWrap, top);
+        drawBodyShading(ctx, 0, top);
+        ctx.restore();
+
+        // contorno + borda frontal
+        bodyPath(ctx, 0, top);
+        ctx.strokeStyle = "rgba(20,22,40,0.20)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, top, MUG_W / 2, MUG_W * 0.055, 0, 0.06, Math.PI - 0.06, false);
+        ctx.strokeStyle = "rgba(207,211,222,0.9)";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, top + 3, MUG_W / 2 - 3, MUG_W * 0.055, 0, 0.15, Math.PI - 0.15, false);
+        ctx.strokeStyle = "rgba(15,17,35,0.15)";
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Fundo cinza claro uniforme, como na referência
+      function drawBackground(ctx) {
+        var g = ctx.createRadialGradient(SCENE_W * 0.5, SCENE_H * 0.42, 120,
+                                         SCENE_W * 0.5, SCENE_H * 0.5, 1150);
+        g.addColorStop(0, "#dbdbdb");
+        g.addColorStop(0.6, "#d3d3d3");
+        g.addColorStop(1, "#c7c7c7");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+      }
+
+      // Sombra suave e alongada no chão, como na referência
+      function drawGroundShadow(ctx) {
+        function blob(cx, cy, rx, ry, alpha) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          var sh = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+          sh.addColorStop(0, "rgba(25,25,32," + alpha + ")");
+          sh.addColorStop(0.55, "rgba(25,25,32," + (alpha * 0.55) + ")");
+          sh.addColorStop(1, "rgba(25,25,32,0)");
+          ctx.fillStyle = sh;
+          ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // sombra geral sob as duas canecas, esticando para a esquerda
+        blob(730, 1014, 700, 54, 0.42);
+        // contato mais escuro sob a caneca inclinada
+        blob(550, 1004, 380, 42, 0.50);
+        // contato sob a caneca em pé
+        blob(1095, 1012, 330, 40, 0.46);
+      }
+
+      function renderScene(ctx) {
+        ctx.clearRect(0, 0, SCENE_W, SCENE_H);
+        drawBackground(ctx);
+        drawGroundShadow(ctx);
+        var rot = state.rotate / 360;
+        // caneca em pé (direita, alça à direita) — metade direita da arte
+        drawMug(ctx, 1090, 692, 0, 0.75 + rot, 1);
+        // caneca inclinada (esquerda, alça à esquerda) — metade esquerda da arte
+        drawMug(ctx, 560, 700, 0.305, 0.25 + rot, -1);
+      }
+
+      /* ================= Arte aberta (miniatura) ================= */
+      function renderFlat() {
+        var c = document.getElementById("flat");
+        var ctx = c.getContext("2d");
+        var W = c.width, H = c.height;
+        var src = artSourceRect();
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(state.art, src.x, src.y, src.w, src.h, 0, 0, W, H);
+
+        var rot = state.rotate / 360;
+        var centers = [0.25 + rot, 0.75 + rot];
+        var colors = ["rgba(240,78,48,0.16)", "rgba(36,86,166,0.16)"];
+        var lineColors = ["#f04e30", "#2456a6"];
+        centers.forEach(function(center, i) {
+          // região visível: centro ± 25% (com volta)
+          var start = center - 0.25;
+          ctx.fillStyle = colors[i];
+          for (var k = -1; k <= 1; k++) {
+            var x0 = (start + k) * W;
+            ctx.fillRect(x0, 0, W * 0.5, H);
+          }
+          var cx = (((center % 1) + 1) % 1) * W;
+          ctx.fillStyle = lineColors[i];
+          ctx.fillRect(cx - 2, 0, 4, H);
+          // rótulo
+          ctx.font = "800 34px Manrope, sans-serif";
+          ctx.textAlign = "center";
+          var label = i === 0 ? "Inclinada" : "Em pé";
+          var tw = ctx.measureText(label).width + 34;
+          var lx = Math.max(tw/2 + 6, Math.min(W - tw/2 - 6, cx));
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(lx - tw/2, 16, tw, 52, 26);
+          else ctx.rect(lx - tw/2, 16, tw, 52);
+          ctx.fillStyle = lineColors[i];
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.fillText(label, lx, 53);
+        });
+        // divisória central quando sem rotação fica implícita pelas cores
+      }
+
+      /* ================= Render principal ================= */
+      var stage = document.getElementById("stage");
+      var stageCtx = stage.getContext("2d");
+      var rafPending = false;
+      function render() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(function() {
+          rafPending = false;
+          renderScene(stageCtx);
+          renderFlat();
+        });
+      }
+
+      /* ================= Toast ================= */
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove("show"); }, 3200);
+      }
+
+      /* ================= Upload ================= */
+      var fileInput = document.getElementById("fileInput");
+      var drop = document.getElementById("drop");
+
+      function loadImageFile(file) {
+        if (!file || !/^image\//.test(file.type)) {
+          toast("Esse arquivo não é uma imagem. Envie um PNG ou JPG da arte.");
+          return;
+        }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function() {
+          state.art = img;
+          state.artW = img.naturalWidth;
+          state.artH = img.naturalHeight;
+          state.isDemo = false;
+          state.fileName = file.name || "imagem colada";
+          document.getElementById("demoBadge").hidden = true;
+          updateFileInfo();
+          render();
+          toast("Arte aplicada nas duas canecas!");
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = function() {
+          toast("Não consegui abrir essa imagem. Tente outro arquivo.");
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      }
+
+      function updateFileInfo() {
+        var el = document.getElementById("fileInfo");
+        if (state.isDemo) { el.className = "file-info"; el.innerHTML = ""; return; }
+        var ratio = state.artW / state.artH;
+        var is209 = Math.abs(ratio - 20/9) / (20/9) < 0.03;
+        el.className = "file-info show";
+        el.innerHTML = "";
+        var strong = document.createElement("strong");
+        strong.textContent = state.fileName;
+        el.appendChild(strong);
+        el.appendChild(document.createTextNode(" · " + state.artW + " × " + state.artH + " px"));
+        var badge = document.createElement("span");
+        badge.className = "ratio-badge " + (is209 ? "ok" : "warn");
+        badge.textContent = is209 ? "20:9 ✓" : "não é 20:9";
+        el.appendChild(badge);
+        var br = document.createElement("br");
+        el.appendChild(br);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "link-btn";
+        btn.textContent = "Voltar para a arte de exemplo";
+        btn.addEventListener("click", useDemo);
+        el.appendChild(btn);
+      }
+
+      function useDemo() {
+        state.art = makeDemoArt();
+        state.artW = 2000; state.artH = 900;
+        state.isDemo = true; state.fileName = "";
+        document.getElementById("demoBadge").hidden = false;
+        updateFileInfo();
+        render();
+      }
+
+      drop.addEventListener("click", function() { fileInput.click(); });
+      fileInput.addEventListener("change", function() {
+        if (fileInput.files && fileInput.files[0]) loadImageFile(fileInput.files[0]);
+        fileInput.value = "";
+      });
+      ["dragenter", "dragover"].forEach(function(ev) {
+        drop.addEventListener(ev, function(e) { e.preventDefault(); drop.classList.add("dragging"); });
+      });
+      ["dragleave", "drop"].forEach(function(ev) {
+        drop.addEventListener(ev, function(e) { e.preventDefault(); drop.classList.remove("dragging"); });
+      });
+      drop.addEventListener("drop", function(e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) loadImageFile(f);
+      });
+      document.addEventListener("paste", function(e) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          if (/^image\//.test(items[i].type)) {
+            loadImageFile(items[i].getAsFile());
+            break;
+          }
+        }
+      });
+
+      /* ================= Controles ================= */
+      var rotateEl = document.getElementById("rotate");
+      var rotateOut = document.getElementById("rotateOut");
+      rotateEl.addEventListener("input", function() {
+        state.rotate = parseInt(rotateEl.value, 10);
+        rotateOut.textContent = state.rotate + "°";
+        render();
+      });
+
+      var artHeightEl = document.getElementById("artHeight");
+      var artHeightOut = document.getElementById("artHeightOut");
+      artHeightEl.addEventListener("input", function() {
+        state.artHeight = parseInt(artHeightEl.value, 10);
+        artHeightOut.textContent = state.artHeight + "%";
+        render();
+      });
+
+      function wireSegmented(id, attr, apply) {
+        var box = document.getElementById(id);
+        box.addEventListener("click", function(e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          box.querySelectorAll("button").forEach(function(b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          apply(btn.getAttribute(attr));
+          render();
+        });
+      }
+      wireSegmented("fitSeg", "data-fit", function(v) { state.fit = v; });
+
+      function setSegmented(id, attr, value) {
+        document.getElementById(id).querySelectorAll("button").forEach(function(b) {
+          b.setAttribute("aria-pressed", b.getAttribute(attr) === value ? "true" : "false");
+        });
+      }
+
+      document.getElementById("btnSwap").addEventListener("click", function() {
+        state.rotate = state.rotate > 0 ? state.rotate - 180 : state.rotate + 180;
+        if (state.rotate > 180) state.rotate -= 360;
+        if (state.rotate < -180) state.rotate += 360;
+        rotateEl.value = state.rotate;
+        rotateOut.textContent = state.rotate + "°";
+        render();
+        toast("Lados trocados.");
+      });
+
+      document.getElementById("btnReset").addEventListener("click", function() {
+        state.rotate = 0; state.artHeight = 94; state.fit = "crop";
+        rotateEl.value = 0; rotateOut.textContent = "0°";
+        artHeightEl.value = 94; artHeightOut.textContent = "94%";
+        setSegmented("fitSeg", "data-fit", "crop");
+        render();
+        toast("Ajustes voltaram ao padrão.");
+      });
+
+      /* ================= Download ================= */
+      document.getElementById("btnDownload").addEventListener("click", function() {
+        var w = parseInt(document.getElementById("exportSize").value, 10);
+        var h = Math.round(w * SCENE_H / SCENE_W);
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        var ctx = c.getContext("2d");
+        ctx.scale(w / SCENE_W, h / SCENE_H);
+        renderScene(ctx);
+        c.toBlob(function(blob) {
+          if (!blob) { toast("Não consegui gerar a imagem. Tente de novo."); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "mockup-caneca.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+          toast("Mockup baixado em PNG (" + w + " × " + h + ").");
+        }, "image/png");
+      });
+
+      /* ================= Início ================= */
+      state.art = makeDemoArt();
+      render();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() {
+          if (state.isDemo) { state.art = makeDemoArt(); }
+          render();
+        });
+      }
+    </script>
+  </body>
+</html>
